@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İK Paneli</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f2f5; color: #333; }
+
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 16px 24px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .container { padding: 24px; }
+
+    /* Metric Cards */
+    .metrics {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      flex: 1;
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .card .label { font-size: 13px; color: #888; margin-bottom: 8px; }
+    .card .value { font-size: 32px; font-weight: bold; }
+    .card.blue .value  { color: #2980b9; }
+    .card.green .value { color: #27ae60; }
+    .card.orange .value { color: #e67e22; }
+
+    /* Employee Table */
+    h2 { margin-bottom: 16px; font-size: 18px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    th {
+      background: #2c3e50;
+      color: white;
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+
+    td { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .badge.aktif   { background: #d5f5e3; color: #1e8449; }
+    .badge.izinli  { background: #fdebd0; color: #ca6f1e; }
+  </style>
+</head>
+<body>
+
+<header>İnsan Kaynakları Paneli</header>
+
+<div class="container">
+
+  <!-- Metric Cards -->
+  <div class="metrics">
+    <div class="card blue">
+      <div class="label">Toplam Çalışan</div>
+      <div class="value">5</div>
+    </div>
+    <div class="card green">
+      <div class="label">Aktif Çalışan</div>
+      <div class="value">4</div>
+    </div>
+    <div class="card orange">
+      <div class="label">İzindeki Çalışan</div>
+      <div class="value">1</div>
+    </div>
+  </div>
+
+  <!-- Employee Table -->
+  <h2>Çalışan Listesi</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Ad Soyad</th>
+        <th>Departman</th>
+        <th>Pozisyon</th>
+        <th>İşe Başlama</th>
+        <th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Ayşe Yılmaz</td>
+        <td>Mühendislik</td>
+        <td>Yazılım Geliştirici</td>
+        <td>15 Mart 2021</td>
+        <td><span class="badge aktif">Aktif</span></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Mehmet Kaya</td>
+        <td>Pazarlama</td>
+        <td>Pazarlama Uzmanı</td>
+        <td>3 Ocak 2020</td>
+        <td><span class="badge aktif">Aktif</span></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Zeynep Demir</td>
+        <td>İnsan Kaynakları</td>
+        <td>İK Uzmanı</td>
+        <td>8 Haziran 2022</td>
+        <td><span class="badge izinli">İzinli</span></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>Emre Çelik</td>
+        <td>Finans</td>
+        <td>Mali Analist</td>
+        <td>22 Eylül 2019</td>
+        <td><span class="badge aktif">Aktif</span></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>Fatma Arslan</td>
+        <td>Mühendislik</td>
+        <td>Sistem Mimarı</td>
+        <td>10 Şubat 2023</td>
+        <td><span class="badge aktif">Aktif</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
+</body>
+</html>
