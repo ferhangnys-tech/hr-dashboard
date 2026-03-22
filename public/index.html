@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VitrAKaro Stajyer Takip Paneli</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">HR</div>
+      <div>
+        <h1 class="header-title">VitrAKaro Stajyer Takip Paneli</h1>
+        <p class="header-subtitle">Eczacıbaşı Topluluğu · 2026</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="refresh-info">
+        Son güncelleme: <span id="lastUpdated">—</span>
+      </span>
+      <button class="btn-refresh" id="btnRefresh" onclick="fetchData()">
+        ↻ Yenile
+      </button>
+      <span class="countdown-badge">
+        Otomatik: <span id="countdown">5:00</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ERROR BANNER -->
+    <div id="errorBanner" class="error-banner hidden">
+      <strong>Hata:</strong> <span id="errorMsg"></span>
+    </div>
+
+    <!-- KPI CARDS -->
+    <section class="section">
+      <h2 class="section-title">Genel Bakış</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue">👥</div>
+          <div class="kpi-body">
+            <div class="kpi-label">Toplam Aktif Stajyer (KDS)</div>
+            <div class="kpi-value" id="kpiActiveKDS">—</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green">💰</div>
+          <div class="kpi-body">
+            <div class="kpi-label">Onaylanan Bütçe</div>
+            <div class="kpi-value" id="kpiBudget">—</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--dynamic" id="kpiVarianceIcon">±</div>
+          <div class="kpi-body">
+            <div class="kpi-label">Bütçe Farkı</div>
+            <div class="kpi-value" id="kpiVariance">—</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--orange">⏰</div>
+          <div class="kpi-body">
+            <div class="kpi-label">90 Günde Biten</div>
+            <div class="kpi-value" id="kpi90Days">—</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red">⚠️</div>
+          <div class="kpi-body">
+            <div class="kpi-label">11 Ay Sınırını Aşan</div>
+            <div class="kpi-value" id="kpi11Months">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="section">
+      <h2 class="section-title">Grafikler</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 class="chart-title">Bütçe vs Gerçekleşen (Departman)</h3>
+          <div class="chart-container">
+            <canvas id="chartBudget"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Stajyer Durum Dağılımı</h3>
+          <div class="chart-container chart-container--donut">
+            <canvas id="chartStatus"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Departman Bazlı Stajyer Sayısı</h3>
+          <div class="chart-container">
+            <canvas id="chartHeadcount"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="section" id="alertsSection">
+      <h2 class="section-title">Uyarılar</h2>
+      <div id="alertsContainer">
+        <p class="empty-state">Uyarı bulunmamaktadır.</p>
+      </div>
+    </section>
+
+    <!-- INTERN TABLE -->
+    <section class="section">
+      <h2 class="section-title">Stajyer Listesi</h2>
+      <div class="table-controls">
+        <div class="filter-group">
+          <label class="filter-label">Departman:</label>
+          <select class="filter-select" id="filterDept" onchange="applyFilters()">
+            <option value="">Tümü</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Durum:</label>
+          <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+            <option value="">Tümü</option>
+            <option value="aktif">Aktif</option>
+            <option value="dikkat">Dikkat</option>
+            <option value="yaklaşıyor">Yaklaşıyor</option>
+            <option value="kritik">Kritik</option>
+          </select>
+        </div>
+        <span class="record-count" id="recordCount"></span>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" id="internTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-col="name" onclick="sortTable('name')">Ad Soyad <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="department" onclick="sortTable('department')">Departman <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="type" onclick="sortTable('type')">Tür <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="startDate" onclick="sortTable('startDate')">Başlangıç <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="endDate" onclick="sortTable('endDate')">Bitiş <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="daysRemaining" onclick="sortTable('daysRemaining')">Kalan Gün <span class="sort-icon">⇅</span></th>
+              <th>Durum</th>
+              <th>11 Ay</th>
+            </tr>
+          </thead>
+          <tbody id="internTableBody">
+            <tr><td colspan="8" class="empty-state">Yükleniyor…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BUDGET TABLE -->
+    <section class="section">
+      <h2 class="section-title">Bütçe Özeti</h2>
+      <div class="table-wrapper">
+        <table class="data-table" id="budgetTable">
+          <thead>
+            <tr>
+              <th>Departman</th>
+              <th>Bütçe (₺)</th>
+              <th>Gerçekleşen (₺)</th>
+              <th>Fark (₺)</th>
+              <th>Notlar</th>
+            </tr>
+          </thead>
+          <tbody id="budgetTableBody">
+            <tr><td colspan="5" class="empty-state">Yükleniyor…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>VitrAKaro · Eczacıbaşı Topluluğu · HRBP &amp; OD · 2026</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
